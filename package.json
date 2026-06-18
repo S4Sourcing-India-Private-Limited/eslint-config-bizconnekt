@@ -1,0 +1,32 @@
+{
+  "name": "eslint-config-bizconnekt",
+  "version": "0.1.0",
+  "description": "Single source of truth for Bizconnekt lint guardrails (decimal-safety, tenant-isolation, soft-delete, type-safety) across app/admin/backend/ai.",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "backend.js",
+    "app.js",
+    "admin.js",
+    "node.js",
+    "lib/",
+    "presets/",
+    "prettier/"
+  ],
+  "scripts": {
+    "test": "node test/smoke.test.js"
+  },
+  "peerDependencies": {
+    "eslint": ">=8",
+    "@typescript-eslint/eslint-plugin": ">=5",
+    "@typescript-eslint/parser": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "eslint-config-next": { "optional": true },
+    "eslint-plugin-prettier": { "optional": true },
+    "eslint-config-prettier": { "optional": true }
+  },
+  "keywords": ["eslint", "eslintconfig", "bizconnekt", "governance"]
+}
