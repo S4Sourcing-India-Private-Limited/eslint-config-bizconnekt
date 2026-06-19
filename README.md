@@ -9,20 +9,20 @@ type-safety) lived as copy-pasted `no-restricted-syntax` selectors in each repo 
 
 ## What's inside
 
-Published to the org's **private GitHub Packages** registry as
-**`@s4sourcing-india-private-limited/eslint-config-bizconnekt`** (abbreviated
-`…/eslint-config-bizconnekt` below).
+Published to the org's **private GitHub Packages** registry. The full package
+name is **`@s4sourcing-india-private-limited/eslint-config-bizconnekt`** — used
+verbatim in every snippet below (the scope is mandatory for GitHub Packages).
 
 | Export | Subpath for `extends` | For |
 | --- | --- | --- |
-| backend preset | `…/eslint-config-bizconnekt/backend` | bizconnekt-backend (NestJS) |
-| app preset | `…/eslint-config-bizconnekt/app` | bizconnekt-app (Next.js) |
-| admin preset | `…/eslint-config-bizconnekt/admin` | bizconnekt-admin (Next.js) |
-| node preset | `…/eslint-config-bizconnekt/node` | bizconnekt-ai (gateway) |
-| mobile preset | `…/eslint-config-bizconnekt/mobile` | bizconnekt-mob (Expo / React Native) |
-| selector library | `require('…/eslint-config-bizconnekt').selectors` | tests / tooling |
-| rule library | `require('…/eslint-config-bizconnekt').rules` | shared plain-rule fragments |
-| prettier configs | `…/eslint-config-bizconnekt/prettier/backend.json`, `.../frontend.json` | shared formatting |
+| backend preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/backend` | bizconnekt-backend (NestJS) |
+| app preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/app` | bizconnekt-app (Next.js) |
+| admin preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/admin` | bizconnekt-admin (Next.js) |
+| node preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/node` | bizconnekt-ai (gateway) |
+| mobile preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/mobile` | bizconnekt-mob (Expo / React Native) |
+| selector library | `require('@s4sourcing-india-private-limited/eslint-config-bizconnekt').selectors` | tests / tooling |
+| rule library | `require('@s4sourcing-india-private-limited/eslint-config-bizconnekt').rules` | shared plain-rule fragments |
+| prettier configs | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/prettier/{backend,frontend}.json` | shared formatting |
 
 ## Why presets differ (this is intentional, not drift)
 
@@ -89,11 +89,17 @@ This is a **private GitHub Packages** package — installed over HTTPS with a
    `overrides` (e.g. `permissionKeys.ts`, `apiCalls.ts` safeJson exemption, intentional
    `parseFloat` boundary files) also stay in the consumer.
 
-5. **Point prettier at the shared config:**
+5. **Point prettier at the shared config.** Prettier supports a config file whose
+   entire content is a string naming a shareable config — it resolves the string
+   as a module and uses its exported options (this is Prettier's documented
+   "Sharing configurations"; verified working in bizconnekt-ai):
    ```jsonc
-   // .prettierrc.json  (frontends)
+   // .prettierrc.json  (frontends use frontend.json; backend/ai use backend.json)
    "@s4sourcing-india-private-limited/eslint-config-bizconnekt/prettier/frontend.json"
    ```
+   If you prefer an explicit object (or your tooling doesn't resolve the string),
+   use `prettier.config.cjs` with
+   `module.exports = require('@s4sourcing-india-private-limited/eslint-config-bizconnekt/prettier/frontend.json')`.
 
 > **Publishing** is automated: pushing a `vX.Y.Z` tag runs `.github/workflows/publish.yml`,
 > which publishes that version to the private registry (the tag must match
