@@ -33,7 +33,13 @@ module.exports = {
     'plugin:prettier/recommended',
   ],
   settings: { react: { version: 'detect' } },
-  env: { es2021: true, node: true },
+  // RN/Expo runtime is NOT Node — do NOT enable `node: true`, or process /
+  // __dirname / require would look valid in app source and mask bundler issues
+  // (flagged in PR review). Node-only config files (metro.config.js,
+  // babel.config.js, app.config.js) should carry a file-scoped
+  // `env: { node: true }` override in the consumer's .eslintrc.
+  env: { es2021: true },
+  globals: { __DEV__: 'readonly' },
   rules: {
     '@typescript-eslint/no-unused-vars': unusedVarsUnderscore,
     '@typescript-eslint/explicit-function-return-type': 'off',
