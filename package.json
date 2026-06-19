@@ -1,7 +1,7 @@
 {
   "name": "eslint-config-bizconnekt",
-  "version": "0.1.0",
-  "description": "Single source of truth for Bizconnekt lint guardrails (decimal-safety, tenant-isolation, soft-delete, type-safety) across app/admin/backend/ai.",
+  "version": "0.2.0",
+  "description": "Single source of truth for Bizconnekt lint guardrails (decimal-safety, tenant-isolation, soft-delete, type-safety) across app/admin/backend/ai/mob.",
   "license": "UNLICENSED",
   "private": true,
   "main": "index.js",
@@ -11,6 +11,7 @@
     "app.js",
     "admin.js",
     "node.js",
+    "mobile.js",
     "lib/",
     "presets/",
     "prettier/"
@@ -18,15 +19,21 @@
   "scripts": {
     "test": "node test/smoke.test.js"
   },
+  "dependencies": {
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.0",
+    "eslint-plugin-prettier": "^5.1.0",
+    "eslint-plugin-react": "^7.34.0",
+    "eslint-plugin-react-hooks": "^4.6.0"
+  },
   "peerDependencies": {
     "eslint": ">=8",
     "@typescript-eslint/eslint-plugin": ">=5",
-    "@typescript-eslint/parser": ">=5"
+    "@typescript-eslint/parser": ">=5",
+    "eslint-config-next": ">=13"
   },
   "peerDependenciesMeta": {
-    "eslint-config-next": { "optional": true },
-    "eslint-plugin-prettier": { "optional": true },
-    "eslint-config-prettier": { "optional": true }
+    "eslint-config-next": { "optional": true }
   },
   "keywords": ["eslint", "eslintconfig", "bizconnekt", "governance"]
 }
