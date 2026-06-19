@@ -1,6 +1,6 @@
 # eslint-config-bizconnekt
 
-Single source of truth for Bizconnekt's lint guardrails across **app · admin · backend · ai**.
+Single source of truth for Bizconnekt's lint guardrails across **app · admin · backend · ai · mobile**.
 Before this package, the same guardrails (`decimal-safety`, tenant-isolation, soft-delete,
 type-safety) lived as copy-pasted `no-restricted-syntax` selectors in each repo and had
 **drifted** apart. Now a rule is written once here and consumed everywhere.
