@@ -9,16 +9,20 @@ type-safety) lived as copy-pasted `no-restricted-syntax` selectors in each repo 
 
 ## What's inside
 
+Published to the org's **private GitHub Packages** registry. The full package
+name is **`@s4sourcing-india-private-limited/eslint-config-bizconnekt`** — used
+verbatim in every snippet below (the scope is mandatory for GitHub Packages).
+
 | Export | Subpath for `extends` | For |
 | --- | --- | --- |
-| backend preset | `eslint-config-bizconnekt/backend` | bizconnekt-backend (NestJS) |
-| app preset | `eslint-config-bizconnekt/app` | bizconnekt-app (Next.js) |
-| admin preset | `eslint-config-bizconnekt/admin` | bizconnekt-admin (Next.js) |
-| node preset | `eslint-config-bizconnekt/node` | bizconnekt-ai (gateway) |
-| mobile preset | `eslint-config-bizconnekt/mobile` | bizconnekt-mob (Expo / React Native) |
-| selector library | `require('eslint-config-bizconnekt').selectors` | tests / tooling |
-| rule library | `require('eslint-config-bizconnekt').rules` | shared plain-rule fragments |
-| prettier configs | `eslint-config-bizconnekt/prettier/backend.json`, `.../frontend.json` | shared formatting |
+| backend preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/backend` | bizconnekt-backend (NestJS) |
+| app preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/app` | bizconnekt-app (Next.js) |
+| admin preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/admin` | bizconnekt-admin (Next.js) |
+| node preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/node` | bizconnekt-ai (gateway) |
+| mobile preset | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/mobile` | bizconnekt-mob (Expo / React Native) |
+| selector library | `require('@s4sourcing-india-private-limited/eslint-config-bizconnekt').selectors` | tests / tooling |
+| rule library | `require('@s4sourcing-india-private-limited/eslint-config-bizconnekt').rules` | shared plain-rule fragments |
+| prettier configs | `@s4sourcing-india-private-limited/eslint-config-bizconnekt/prettier/{backend,frontend}.json` | shared formatting |
 
 ## Why presets differ (this is intentional, not drift)
 
@@ -38,38 +42,45 @@ The factories in `lib/selectors.js` parameterise the **real** per-repo differenc
 
 ## Consuming it
 
-1. Add the dependency. Use the **HTTPS** git URL — `git+ssh` would make an SSH
-   key a hard requirement in every install environment (CI runners, Renovate,
-   fresh dev machines). HTTPS reuses the ambient git credential helper / token,
-   which is far more commonly provisioned (and is Renovate-native):
+This is a **private GitHub Packages** package — installed over HTTPS with a
+`read:packages` token (no SSH, no git clone; Renovate tracks real semver).
+
+1. **Point the scope at the GitHub Packages registry** — add an `.npmrc` to the
+   consumer repo (commit it; it carries no secret):
+   ```ini
+   @s4sourcing-india-private-limited:registry=https://npm.pkg.github.com
+   ```
+   Auth is supplied separately, never committed:
+   - **Local dev** — in your `~/.npmrc`:
+     `//npm.pkg.github.com/:_authToken=<PAT with read:packages>`
+   - **CI (GitHub Actions)** — `actions/setup-node` with
+     `registry-url: https://npm.pkg.github.com` + `NODE_AUTH_TOKEN`, or an
+     `NPM_READ_TOKEN` org secret. The repo's own `GITHUB_TOKEN` can read the
+     package once it's granted access (package → Settings → Manage Actions access).
+
+2. **Add the dependency** (real semver, not a git ref):
    ```jsonc
    // package.json
    "devDependencies": {
-     "eslint-config-bizconnekt": "git+https://github.com/S4Sourcing-India-Private-Limited/eslint-config-bizconnekt.git#v0.2.0"
+     "@s4sourcing-india-private-limited/eslint-config-bizconnekt": "^0.2.1"
    }
    ```
-   These are **private** repos, so HTTPS still needs a read credential — on
-   GitHub Actions configure it once via
-   `git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"`
-   with a PAT that can read this repo. The durable end-state is publishing to the
-   **GitHub Packages npm registry** (removes the git clone entirely, and lets
-   Renovate track real semver) — tracked under backend#2356.
 
-   > Switching a consumer from `git+ssh` → `git+https` changes the resolved URL,
-   > so **regenerate the lockfile** (`yarn install` / `npm install`) in the same
-   > commit, or `--frozen-lockfile` / `npm ci` will fail on the mismatch.
+3. **Install the ESLint plugins your preset needs** as devDeps. ESLint (eslintrc
+   mode) resolves plugins from the **consumer's** `node_modules`, so a shared
+   config cannot supply them — they are declared here as (optional) peers and you
+   install the ones for your preset:
 
-   **Plugins are bundled.** This package ships the ESLint plugins its presets
-   load (`eslint-plugin-import`, `eslint-plugin-react`, `eslint-plugin-react-hooks`,
-   `eslint-plugin-prettier`, `eslint-config-prettier`) as its own `dependencies`,
-   so `extends` can't fail with "Failed to load plugin". A consumer only needs to
-   provide the **version-sensitive peers**: `eslint`, `@typescript-eslint/parser`,
-   `@typescript-eslint/eslint-plugin` (align with your TypeScript version), plus
-   `prettier`, and — for the `app`/`admin` presets only — `eslint-config-next`.
-2. Replace the repo's `.eslintrc`:
+   | Preset | Plugins to install (besides `eslint`, `@typescript-eslint/parser`, `@typescript-eslint/eslint-plugin`) |
+   | --- | --- |
+   | `backend`, `node` | `eslint-plugin-import`, `eslint-plugin-prettier`, `eslint-config-prettier`, `prettier` |
+   | `mobile` | the above **+** `eslint-plugin-react`, `eslint-plugin-react-hooks` |
+   | `app`, `admin` | `eslint-config-next` (it brings react / react-hooks / import); no standalone prettier plugin |
+
+4. **Replace the repo's `.eslintrc`:**
    ```jsonc
    {
-     "extends": ["eslint-config-bizconnekt/backend"],
+     "extends": ["@s4sourcing-india-private-limited/eslint-config-bizconnekt/backend"],
      "parserOptions": { "project": "tsconfig.json", "tsconfigRootDir": "." },
      "overrides": [ /* keep repo-local file exemptions here */ ]
    }
@@ -77,11 +88,22 @@ The factories in `lib/selectors.js` parameterise the **real** per-repo differenc
    `parserOptions.project` stays in the consumer (paths differ per repo). Repo-local
    `overrides` (e.g. `permissionKeys.ts`, `apiCalls.ts` safeJson exemption, intentional
    `parseFloat` boundary files) also stay in the consumer.
-3. Point prettier at the shared config:
+
+5. **Point prettier at the shared config.** Prettier supports a config file whose
+   entire content is a string naming a shareable config — it resolves the string
+   as a module and uses its exported options (this is Prettier's documented
+   "Sharing configurations"; verified working in bizconnekt-ai):
    ```jsonc
-   // .prettierrc.json  (frontends)
-   "eslint-config-bizconnekt/prettier/frontend.json"
+   // .prettierrc.json  (frontends use frontend.json; backend/ai use backend.json)
+   "@s4sourcing-india-private-limited/eslint-config-bizconnekt/prettier/frontend.json"
    ```
+   If you prefer an explicit object (or your tooling doesn't resolve the string),
+   use `prettier.config.cjs` with
+   `module.exports = require('@s4sourcing-india-private-limited/eslint-config-bizconnekt/prettier/frontend.json')`.
+
+> **Publishing** is automated: pushing a `vX.Y.Z` tag runs `.github/workflows/publish.yml`,
+> which publishes that version to the private registry (the tag must match
+> `package.json`'s `version`). Bump the version in a PR, merge, then tag.
 
 ## Test
 

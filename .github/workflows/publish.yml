@@ -1,0 +1,52 @@
+# Publish eslint-config-bizconnekt to the org's private GitHub Packages npm registry.
+# Fires when a v* tag is pushed (the version in package.json must match the tag).
+# The package stays PRIVATE (org-internal) — visibility is governed by GitHub
+# Packages, not by package.json; consumers install it with a read:packages token.
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    name: Publish to GitHub Packages
+    runs-on: self-hosted
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20 (+ GitHub Packages registry)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://npm.pkg.github.com'
+          # scope must match the package's @scope so npm auths the right registry
+          scope: '@s4sourcing-india-private-limited'
+
+      # Dependency-free smoke test (presets load + compose) before publishing.
+      - name: Test
+        run: node test/smoke.test.js
+
+      # Fail early if the pushed tag and package.json version disagree.
+      - name: Verify tag matches package version
+        run: |
+          pkg_version="v$(node -p "require('./package.json').version")"
+          tag="${GITHUB_REF_NAME}"
+          if [ "$pkg_version" != "$tag" ]; then
+            echo "::error::Tag $tag does not match package.json version $pkg_version"
+            exit 1
+          fi
+
+      - name: Publish
+        run: npm publish
+        env:
+          # setup-node wrote an .npmrc that reads NODE_AUTH_TOKEN for the registry.
+          # GITHUB_TOKEN has packages:write here; the package inherits the repo's
+          # (private) visibility.
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

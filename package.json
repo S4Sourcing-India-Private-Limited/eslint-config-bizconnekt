@@ -1,9 +1,15 @@
 {
-  "name": "eslint-config-bizconnekt",
-  "version": "0.2.0",
+  "name": "@s4sourcing-india-private-limited/eslint-config-bizconnekt",
+  "version": "0.2.1",
   "description": "Single source of truth for Bizconnekt lint guardrails (decimal-safety, tenant-isolation, soft-delete, type-safety) across app/admin/backend/ai/mob.",
   "license": "UNLICENSED",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/S4Sourcing-India-Private-Limited/eslint-config-bizconnekt.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "main": "index.js",
   "files": [
     "index.js",
@@ -19,21 +25,26 @@
   "scripts": {
     "test": "node test/smoke.test.js"
   },
-  "dependencies": {
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-import": "^2.29.0",
-    "eslint-plugin-prettier": "^5.1.0",
-    "eslint-plugin-react": "^7.34.0",
-    "eslint-plugin-react-hooks": "^4.6.0"
-  },
   "peerDependencies": {
     "eslint": ">=8",
     "@typescript-eslint/eslint-plugin": ">=5",
     "@typescript-eslint/parser": ">=5",
-    "eslint-config-next": ">=13"
+    "eslint-plugin-import": ">=2",
+    "eslint-plugin-prettier": ">=4",
+    "eslint-config-prettier": ">=8",
+    "eslint-plugin-react": ">=7",
+    "eslint-plugin-react-hooks": ">=4",
+    "eslint-config-next": ">=13",
+    "prettier": ">=3"
   },
   "peerDependenciesMeta": {
-    "eslint-config-next": { "optional": true }
+    "eslint-plugin-import": { "optional": true },
+    "eslint-plugin-prettier": { "optional": true },
+    "eslint-config-prettier": { "optional": true },
+    "eslint-plugin-react": { "optional": true },
+    "eslint-plugin-react-hooks": { "optional": true },
+    "eslint-config-next": { "optional": true },
+    "prettier": { "optional": true }
   },
   "keywords": ["eslint", "eslintconfig", "bizconnekt", "governance"]
 }
