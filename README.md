@@ -15,20 +15,26 @@ type-safety) lived as copy-pasted `no-restricted-syntax` selectors in each repo 
 | app preset | `eslint-config-bizconnekt/app` | bizconnekt-app (Next.js) |
 | admin preset | `eslint-config-bizconnekt/admin` | bizconnekt-admin (Next.js) |
 | node preset | `eslint-config-bizconnekt/node` | bizconnekt-ai (gateway) |
+| mobile preset | `eslint-config-bizconnekt/mobile` | bizconnekt-mob (Expo / React Native) |
 | selector library | `require('eslint-config-bizconnekt').selectors` | tests / tooling |
+| rule library | `require('eslint-config-bizconnekt').rules` | shared plain-rule fragments |
 | prettier configs | `eslint-config-bizconnekt/prettier/backend.json`, `.../frontend.json` | shared formatting |
 
 ## Why presets differ (this is intentional, not drift)
 
 The factories in `lib/selectors.js` parameterise the **real** per-repo differences:
 
-| Concern | backend | app | admin | ai |
-| --- | --- | --- | --- | --- |
-| decimal helper | `handleDecimal()` | `toDecimal()` | `toDecimalSafe()` | `decimal.js` |
-| money field regex | base | base | + `monthly\|yearly\|subtotal\|grand` | base |
-| `parseFloat(x.toFixed())` | ❌ blocked | ✅ allowed | ✅ allowed | ❌ blocked |
-| `tenantId` from URL | n/a | n/a | ❌ blocked | n/a |
-| soft-delete / status-enum / auto-id | ✅ | – | – | – |
+| Concern | backend | app | admin | ai | mob |
+| --- | --- | --- | --- | --- | --- |
+| decimal helper | `handleDecimal()` | `toDecimal()` | `toDecimalSafe()` | `decimal.js` | `decimal.js` |
+| money field regex | base | base | + `monthly\|yearly\|subtotal\|grand` | base | base |
+| `parseFloat(x.toFixed())` | ❌ blocked | ✅ allowed | ✅ allowed | ❌ blocked | ✅ allowed |
+| `tenantId` from URL | n/a | n/a | ❌ blocked | n/a | n/a |
+| soft-delete / status-enum / auto-id | ✅ | – | – | – | – |
+| react / react-hooks | – | via `next` | via `next` | – | ✅ explicit |
+| `_`-prefix unused-vars ignore | ✅ | off¹ | off¹ | ✅ | ✅ |
+
+¹ frontends keep `no-unused-vars` **off** entirely (progressive type-safety migration), so the ignore pattern doesn't apply there.
 
 ## Consuming it
 
@@ -66,6 +72,8 @@ during adoption in each repo's CI.
 
 ## Adding or changing a rule
 
-Edit `lib/selectors.js` (or add a factory), wire it into the relevant preset(s), run
-`npm test`, bump the version, and let consumers pick it up. **One place. No more drift.**
+Edit `lib/selectors.js` for a `no-restricted-syntax` selector (or add a factory), or
+`lib/rules.js` for an ordinary shared rule config (e.g. the `_`-prefix
+`no-unused-vars` ignore). Wire it into the relevant preset(s), run `npm test`, bump
+the version, and let consumers pick it up. **One place. No more drift.**
 See `CRITICAL_PATTERNS.md` for the full catalogue of invariants and how each is enforced.

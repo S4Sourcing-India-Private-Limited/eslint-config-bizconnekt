@@ -17,10 +17,10 @@ function nrs(preset) {
 }
 const text = (selectors) => selectors.map((s) => s.message).join('\n');
 
-const { backend, app, admin, node } = pkg.presets;
+const { backend, app, admin, node, mobile } = pkg.presets;
 
-check('all four presets load', () => {
-  [backend, app, admin, node].forEach((p) => assert(p && p.rules, 'preset missing rules'));
+check('all five presets load', () => {
+  [backend, app, admin, node, mobile].forEach((p) => assert(p && p.rules, 'preset missing rules'));
 });
 
 check('backend: decimal=handleDecimal + soft-delete + status-enum + auto-id', () => {
@@ -59,6 +59,27 @@ check('parseFloat: frontends allow toFixed escape, backend/ai do not', () => {
   const hasFixedEscape = (p) => nrs(p).some((s) => s.selector.includes("callee.name='parseFloat'") && s.selector.includes('toFixed'));
   assert(hasFixedEscape(app) && hasFixedEscape(admin), 'frontends allow parseFloat(x.toFixed(n))');
   assert(!hasFixedEscape(backend) && !hasFixedEscape(node), 'backend/ai forbid parseFloat entirely');
+});
+
+check('mobile (mob): decimal.js guard with toFixed display-escape + react/hooks, no web-only rules', () => {
+  const t = text(nrs(mobile));
+  assert(t.includes('decimal.js'), 'mob should point at decimal.js');
+  assert(nrs(mobile).some((s) => s.selector.includes("callee.name='parseFloat'") && s.selector.includes('toFixed')), 'mob is a UI app — allows parseFloat(x.toFixed(n)) for display');
+  assert(!t.includes('searchParams'), 'mob is not a Next.js web app — no searchParams tenant guard');
+  assert(!t.includes('[soft-delete]'), 'mob has no DB → no soft-delete rule');
+  assert(mobile.plugins.includes('react') && mobile.plugins.includes('react-hooks'), 'mob needs react + react-hooks coverage');
+  assert(mobile.rules['react/react-in-jsx-scope'] === 'off', 'mob uses the new JSX transform');
+});
+
+check('unused-vars: backend/ai/mob honor the `_`-prefix ignore; frontends keep it off', () => {
+  [backend, node, mobile].forEach((p) => {
+    const rule = p.rules['@typescript-eslint/no-unused-vars'];
+    assert(Array.isArray(rule) && rule[0] === 'error', 'server/mobile presets enable no-unused-vars as error');
+    assert(rule[1].argsIgnorePattern === '^_' && rule[1].varsIgnorePattern === '^_' && rule[1].caughtErrorsIgnorePattern === '^_', '`_`-prefix ignore must cover args, vars, and caught errors');
+    // shared single source — every opted-in preset references the SAME rule object
+    assert(rule === pkg.rules.unusedVarsUnderscore, 'preset should use the shared rule export, not a copy');
+  });
+  [app, admin].forEach((p) => assert(p.rules['@typescript-eslint/no-unused-vars'] === 'off', 'frontends keep no-unused-vars off (progressive migration)'));
 });
 
 console.log(`\n${pass} checks passed.`);

@@ -12,6 +12,7 @@
  * unit test, not by a selector. Keep that test green; do not rely on lint for it.
  */
 const { decimalSafety } = require('../lib/selectors');
+const { unusedVarsUnderscore } = require('../lib/rules');
 
 module.exports = {
   parser: '@typescript-eslint/parser',
@@ -20,6 +21,7 @@ module.exports = {
   extends: ['plugin:@typescript-eslint/recommended', 'plugin:prettier/recommended'],
   env: { node: true, jest: true },
   rules: {
+    '@typescript-eslint/no-unused-vars': unusedVarsUnderscore,
     '@typescript-eslint/explicit-function-return-type': 'off',
     '@typescript-eslint/explicit-module-boundary-types': 'off',
     '@typescript-eslint/no-explicit-any': 'off',

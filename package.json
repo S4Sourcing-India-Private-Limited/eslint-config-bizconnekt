@@ -1,7 +1,7 @@
 {
   "name": "eslint-config-bizconnekt",
-  "version": "0.1.0",
-  "description": "Single source of truth for Bizconnekt lint guardrails (decimal-safety, tenant-isolation, soft-delete, type-safety) across app/admin/backend/ai.",
+  "version": "0.2.0",
+  "description": "Single source of truth for Bizconnekt lint guardrails (decimal-safety, tenant-isolation, soft-delete, type-safety) across app/admin/backend/ai/mob.",
   "license": "UNLICENSED",
   "private": true,
   "main": "index.js",
@@ -11,6 +11,7 @@
     "app.js",
     "admin.js",
     "node.js",
+    "mobile.js",
     "lib/",
     "presets/",
     "prettier/"
@@ -26,7 +27,10 @@
   "peerDependenciesMeta": {
     "eslint-config-next": { "optional": true },
     "eslint-plugin-prettier": { "optional": true },
-    "eslint-config-prettier": { "optional": true }
+    "eslint-config-prettier": { "optional": true },
+    "eslint-plugin-import": { "optional": true },
+    "eslint-plugin-react": { "optional": true },
+    "eslint-plugin-react-hooks": { "optional": true }
   },
   "keywords": ["eslint", "eslintconfig", "bizconnekt", "governance"]
 }
