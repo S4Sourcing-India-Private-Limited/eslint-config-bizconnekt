@@ -58,6 +58,14 @@ The factories in `lib/selectors.js` parameterise the **real** per-repo differenc
    > Switching a consumer from `git+ssh` → `git+https` changes the resolved URL,
    > so **regenerate the lockfile** (`yarn install` / `npm install`) in the same
    > commit, or `--frozen-lockfile` / `npm ci` will fail on the mismatch.
+
+   **Plugins are bundled.** This package ships the ESLint plugins its presets
+   load (`eslint-plugin-import`, `eslint-plugin-react`, `eslint-plugin-react-hooks`,
+   `eslint-plugin-prettier`, `eslint-config-prettier`) as its own `dependencies`,
+   so `extends` can't fail with "Failed to load plugin". A consumer only needs to
+   provide the **version-sensitive peers**: `eslint`, `@typescript-eslint/parser`,
+   `@typescript-eslint/eslint-plugin` (align with your TypeScript version), plus
+   `prettier`, and — for the `app`/`admin` presets only — `eslint-config-next`.
 2. Replace the repo's `.eslintrc`:
    ```jsonc
    {
