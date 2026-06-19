@@ -38,13 +38,26 @@ The factories in `lib/selectors.js` parameterise the **real** per-repo differenc
 
 ## Consuming it
 
-1. Add the dependency (home repo / publish mechanism TBD — see backend#2356):
+1. Add the dependency. Use the **HTTPS** git URL — `git+ssh` would make an SSH
+   key a hard requirement in every install environment (CI runners, Renovate,
+   fresh dev machines). HTTPS reuses the ambient git credential helper / token,
+   which is far more commonly provisioned (and is Renovate-native):
    ```jsonc
    // package.json
    "devDependencies": {
-     "eslint-config-bizconnekt": "git+ssh://git@github.com:S4Sourcing-India-Private-Limited/eslint-config-bizconnekt.git#v0.1.0"
+     "eslint-config-bizconnekt": "git+https://github.com/S4Sourcing-India-Private-Limited/eslint-config-bizconnekt.git#v0.2.0"
    }
    ```
+   These are **private** repos, so HTTPS still needs a read credential — on
+   GitHub Actions configure it once via
+   `git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"`
+   with a PAT that can read this repo. The durable end-state is publishing to the
+   **GitHub Packages npm registry** (removes the git clone entirely, and lets
+   Renovate track real semver) — tracked under backend#2356.
+
+   > Switching a consumer from `git+ssh` → `git+https` changes the resolved URL,
+   > so **regenerate the lockfile** (`yarn install` / `npm install`) in the same
+   > commit, or `--frozen-lockfile` / `npm ci` will fail on the mismatch.
 2. Replace the repo's `.eslintrc`:
    ```jsonc
    {
