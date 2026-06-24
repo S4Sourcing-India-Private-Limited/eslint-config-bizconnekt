@@ -5,7 +5,17 @@
  */
 module.exports = {
   parser: '@typescript-eslint/parser',
-  extends: ['next/core-web-vitals', 'plugin:@typescript-eslint/recommended'],
+  // `plugin:prettier/recommended` last so it wins formatting conflicts. This
+  // brings app/admin in line with backend/node/mobile (which already run
+  // prettier-in-eslint), unifying enforcement. Style is sourced from each
+  // consumer's own .prettierrc.json (frontend tier: semi:false, printWidth 120
+  // — see prettier/frontend.json), so no semicolon flip. Requires the consumer
+  // to have `eslint-plugin-prettier` installed (optional peer dep).
+  extends: [
+    'next/core-web-vitals',
+    'plugin:@typescript-eslint/recommended',
+    'plugin:prettier/recommended',
+  ],
   plugins: ['@typescript-eslint'],
   rules: {
     // ── Disabled (progressive type-safety migration — warn-only later) ──
